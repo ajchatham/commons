@@ -3,3 +3,5 @@ __pycache__/
 rebuilt/
 .DS_Store
 out/
+_site/
+_site_check/

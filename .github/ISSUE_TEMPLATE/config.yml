@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Browse the Interactive Commons Explorer
+    url: https://ajchatham.github.io/commons/
+    about: View the maps, 1951–2023 aerial comparisons, clickable number traces, and unquoted budget lines
+  - name: No GitHub account? Email your photo, quote or fact
+    url: mailto:andy@articulate.network?subject=Commons%20contribution
+    about: Send a file or sourced number and Andy will open the pull request with your credit

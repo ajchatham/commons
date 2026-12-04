@@ -14,13 +14,50 @@
     "author": { "type": "string" },
     "state": { "type": "string", "enum": ["proposed", "agreed", "underway", "built", "verified", "dropped"] },
     "study": { "type": "string" },
-    "phases": { "type": "array", "items": { "type": "object", "required": ["id", "name"] } },
+    "budget": { "type": "string", "description": "Path to a single-phase budget CSV, relative to the place folder." },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "state": { "type": "string", "enum": ["proposed", "agreed", "underway", "built", "verified", "dropped"] },
+          "geometry": { "type": "string" },
+          "budget": { "type": "string" }
+        }
+      }
+    },
     "options": { "type": "array", "items": { "type": "object", "required": ["id", "summary"] }, "description": "Switchable alternatives inside the proposal, like a park-only deck or a deck with homes." },
     "numbers": { "type": "string" },
     "images": { "type": "string" },
+    "asks": { "type": "array", "items": { "type": "string" }, "description": "Concrete public records or next actions residents, engineers or officials can help supply." },
+    "gaps": { "type": "array", "items": { "type": "string" }, "description": "Known gaps in the public record, stated plainly rather than guessed." },
     "decides": { "type": "array", "items": { "type": "string" } },
-    "next_decision": { "type": "object", "required": ["what", "when"] },
-    "history": { "type": "array", "items": { "type": "object", "required": ["state", "date", "by"] } },
+    "next_decision": {
+      "type": "object",
+      "required": ["what", "when"],
+      "properties": {
+        "what": { "type": "string" },
+        "when": { "type": "string" },
+        "source_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["state", "date", "by"],
+        "properties": {
+          "state": { "type": "string", "enum": ["proposed", "agreed", "underway", "built", "verified", "dropped"] },
+          "date": { "type": "string" },
+          "by": { "type": "string" },
+          "what": { "type": "string" },
+          "source_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
     "license": { "type": "string" }
   }
 }

@@ -1,6 +1,6 @@
 # Cap the highway: Cap I-95
 
-The study: [ajchatham.com/commons/cap-i-95](https://ajchatham.com/commons/cap-i-95/).
+Interactive explorer: [ajchatham.github.io/commons/cap-i-95/](https://ajchatham.github.io/commons/cap-i-95/) · Commons Atlas: [ajchatham.com/commons/atlas/cap-i-95](https://ajchatham.com/commons/atlas/cap-i-95) · Proposals index: [ajchatham.com/commons](https://ajchatham.com/commons).
 
 **The plan.** I-95 stays in its trench, with its lanes and its traffic. A deck at street level covers it from Atwells Ave to Westminster St, about 1,700 feet and 8.6 acres, built when RIDOT rebuilds the bridges over the trench. About 150 homes go on the block from Atwells Ave to Broadway, and a park covers the rest. Broadway and Washington St cross the deck as ordinary streets, and I-95 runs underneath in a tunnel.
 

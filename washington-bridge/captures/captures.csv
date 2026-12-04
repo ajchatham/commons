@@ -1,0 +1,2 @@
+file,url,sha256,bytes,kind,format,taken,lat,lng,bbox,by,license,source_ids,note
+aerial-2023.jpg,,2be45215144e11a4903b9cab349387d3a74f7e14160adb99b807e0e3e1920563,230833,aerial-photo,jpeg,2023-09-01,41.81905,-71.3867,"-71.3940,41.8150,-71.3794,41.8231",USDA NAIP via the USGS National Map,public-domain,naip-2023,"1200x888 px aerial over the Seekonk River, captured three months before RIDOT closed the north westbound span on December 11, 2023"

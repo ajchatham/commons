@@ -1,0 +1,12 @@
+metric,value,unit,source_ids,note
+demolition_budget,97860000,USD,ridot-wb-snapshot-2026-11,"old westbound span, piers and foundations"
+new_bridge_budget,427880000,USD,ridot-wb-snapshot-2026-11,budget at notice to proceed for Walsh design-build
+emergency_repairs_budget,46400000,USD,ridot-wb-snapshot-2026-11,"2023 to 2024 stabilization and eastbound lane shift; tracked separately"
+paid_demolition,91900000,USD,ridot-wb-snapshot-2026-11,"expenses paid to date on demolition, as of November 1, 2026"
+paid_new_bridge,106190000,USD,ridot-wb-snapshot-2026-11,"expenses paid to date on new bridge, as of November 1, 2026"
+mega_grant,125390000,USD,ri-gov-wb-fed-set-2024-10,federal Mega grant
+infra_grant,95590000,USD,ri-gov-wb-fed-set-2024-10,federal INFRA grant
+garvee_authorized_max,334580000,USD,ri-fy25-budget-garvee,"maximum GARVEE bonds authorized in FY2025 budget law; exact amount borrowed for this bridge not confirmed"
+daily_vehicles,120000,vehicles a day,ridot-bridge-map,"RIDOT Bridge 020001 ADT (2021), carrying both directions since closure"
+truck_share_pct,13,percent,ridot-bridge-map,"RIDOT Bridge 020001 truck share"
+bridge_length_ft,1657.4,ft,ridot-bridge-map,"RIDOT Bridge 020001 length across the Seekonk River"

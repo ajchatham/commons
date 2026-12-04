@@ -18,7 +18,18 @@
     "geometry": { "type": "string", "description": "Path to a GeoJSON file, relative to this file." },
     "captures": { "type": "string", "description": "Path to the captures.csv that lists what exists here now." },
     "facts": { "type": "string", "description": "Path to the folder of fact tables (CSV with source_ids)." },
-    "links": { "type": "object" },
+    "links": {
+      "type": "object",
+      "description": "Stable external links and shared identifiers (Commons Atlas, OpenStreetMap, Overture, bridge or parcel registries).",
+      "properties": {
+        "atlas": { "type": "string" },
+        "osm": { "type": "string" },
+        "overture": { "type": "string" },
+        "wikidata": { "type": "string" },
+        "ridot_bridges": { "type": "array", "items": { "type": "string" } },
+        "parcel_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "license": { "type": "string" }
   }
 }

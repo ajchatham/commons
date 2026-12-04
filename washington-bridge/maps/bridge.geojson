@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors; bridge dimensions checked against RIDOT Bridge GIS (Bridge 020001 / 070001)",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "westbound-span",
+        "name": "Washington Bridge westbound span (Bridge 070001, demolished Dec 2025; new span underway)",
+        "phase": "rebuild"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-71.38984, 41.81925],
+            [-71.38709, 41.81920],
+            [-71.38435, 41.81915],
+            [-71.38435, 41.81895],
+            [-71.38709, 41.81900],
+            [-71.38984, 41.81905],
+            [-71.38984, 41.81925]
+          ]
+        ]
+      }
+    }
+  ]
+}

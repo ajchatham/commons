@@ -1,5 +1,5 @@
-# Runs on every pull request, including ones from forks. It needs no secrets and can't write to the
-# repo: it reads the files, reruns the models and writes its report to the run's summary page.
+# Runs on every pull request, including ones from forks. Fork pull requests run with read-only
+# permissions; same-repo pull requests also get a comment showing any numbers that would move.
 name: Number check
 on:
   pull_request:
@@ -7,6 +7,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  pull-requests: write
 jobs:
   number-check:
     runs-on: ubuntu-latest
@@ -15,8 +16,25 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check sources, numbers and charts
-        run: python3 tools/check.py --against "origin/${GITHUB_BASE_REF:-main}" --charts-out rebuilt
+      - name: Check sources, numbers, charts and site build
+        run: |
+          python3 tools/check.py --against "origin/${GITHUB_BASE_REF:-main}" --charts-out rebuilt --markdown-out /tmp/number-check.md
+          python3 tools/build_site.py --out _site_check
+      - name: Comment report on same-repo pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          [ -s /tmp/number-check.md ] || exit 0
+          MARKER="<!-- commons-number-check -->"
+          { echo "${MARKER}"; cat /tmp/number-check.md; } > /tmp/comment.md
+          EXISTING=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --jq ".[] | select(.body | startswith(\"${MARKER}\")) | .id" | head -n 1)
+          if [ -n "${EXISTING}" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING}" -F body=@/tmp/comment.md >/dev/null
+          else
+            gh pr comment "${PR_NUMBER}" --body-file /tmp/comment.md >/dev/null
+          fi
       - name: Keep the redrawn charts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

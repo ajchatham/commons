@@ -1,0 +1,21 @@
+{
+  "rcp": "0.1",
+  "id": "washington-bridge",
+  "name": "Washington Bridge westbound, I-195 over the Seekonk River",
+  "level": "map",
+  "kind": "corridor",
+  "tier": "commons",
+  "jurisdictions": [
+    "Providence, Rhode Island",
+    "East Providence, Rhode Island"
+  ],
+  "owner": "Rhode Island Department of Transportation",
+  "geometry": "maps/bridge.geojson",
+  "captures": "captures/captures.csv",
+  "facts": "data/",
+  "links": {
+    "atlas": "https://ajchatham.com/commons/atlas/washington-bridge-westbound",
+    "ridot_bridges": ["070001", "020001", "020021"]
+  },
+  "license": "CC-BY-4.0"
+}

@@ -13,7 +13,8 @@
   "captures": "captures/captures.csv",
   "facts": "data/",
   "links": {
-    "atlas": "https://articulate.network/commons/cap-i-95"
+    "atlas": "https://ajchatham.com/commons/atlas/cap-i-95",
+    "ridot_bridges": ["572", "573", "574", "575"]
   },
   "license": "CC-BY-4.0"
 }
