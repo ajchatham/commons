@@ -21,11 +21,12 @@ jobs:
           python3 tools/check.py --against "origin/${GITHUB_BASE_REF:-main}" --charts-out rebuilt --markdown-out /tmp/number-check.md
           python3 tools/build_site.py --out _site_check
       - name: Comment report on same-repo pull request
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('/tmp/number-check.md') != ''
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          [ -s /tmp/number-check.md ] || exit 0
           MARKER="<!-- commons-number-check -->"
           { echo "${MARKER}"; cat /tmp/number-check.md; } > /tmp/comment.md
           EXISTING=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --jq ".[] | select(.body | startswith(\"${MARKER}\")) | .id" | head -n 1)
