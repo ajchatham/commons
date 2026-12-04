@@ -1,29 +1,46 @@
 # How to add to the commons
 
-Anything that makes a public place better understood is welcome, from one photo to a whole study. Pick the size that fits what you have.
+Anything that makes a public place better understood is welcome, from one photo to a public bid tab or a whole study. Pick the size and path that fits what you have.
 
-| You have | Example | Add | Where |
+| You have | Example | Easiest way | Where it lands |
 | --- | --- | --- | --- |
-| **A photo** | A new bench in Lippitt Park, a cracked sidewalk on a bridge | The photo, with where and when you took it | The place's `captures/` folder and one row in `captures/captures.csv` |
-| **A scan or video** | A phone scan of a playground, a walk across the Atwells Ave bridge | The file, or a link to it if it's over 25 MB | The same: `captures/` and `captures.csv` |
-| **A fact** | A cap's real cost, a bridge's condition rating, a traffic count | The number, and where it comes from | A row in the place's `data/` file, and the source in [`shared/sources.csv`](shared/sources.csv) |
-| **A fix to a map** | An outline that's off by a lane | The corrected GeoJSON | The place's `maps/` |
-| **A model or a quote** | A better way to estimate deck cost, or an engineer's price for a budget line | The code, or the amount and who quoted it | The place's `models/` or `proposal/budget/` |
-| **A proposal** | Shade trees on a plaza, a cap over a highway, a rail link | A new folder with `place.json`, `captures/` and `proposal/proposal.json` | A new folder at the top of the repo |
+| **A photo** | A cracked bridge sidewalk, a new bench in a park | Drop it on [ajchatham.github.io/commons/#contribute](https://ajchatham.github.io/commons/#contribute) (strips phone metadata and computes `sha256` automatically) | `<place>/captures/` and one row in `captures/captures.csv` |
+| **A scan or video** | A phone LiDAR scan, a walk across the Atwells Ave bridge | Same preparer; if over 25 MB, paste its `https://` link with the computed `sha256` and byte count | `<place>/captures/captures.csv` |
+| **A budget quote or contract record** | A tunnel ventilation bid tab, a signed change order | Click **Send a quote** next to the budget line on the explorer (or open the [quote form](https://github.com/ajchatham/commons/issues/new?template=budget-quote.yml)) | `<place>/proposal/budget/*.csv` and [`shared/sources.csv`](shared/sources.csv) |
+| **A fact** | A cap's real cost, a bridge's condition rating, a traffic count | Edit the CSV on GitHub or open an issue with the number and link | A row in `<place>/data/*.csv` and [`shared/sources.csv`](shared/sources.csv) |
+| **A fix to a map** | An outline that's off by a lane | Edit or upload the corrected GeoJSON | `<place>/maps/` |
+| **A new place or proposal** | Shade trees on a plaza, a transit corridor | Run `python3 tools/add.py place <id> ...` (or email Andy) | A new folder at the top of the repo |
 
-The [Reality Context Protocol](protocol/README.md) explains each file, and [`protocol/formats.csv`](protocol/formats.csv) lists the formats we can show. Any format is accepted.
+The [Reality Context Protocol](protocol/README.md) explains each file, and [`protocol/formats.csv`](protocol/formats.csv) lists the formats we can show.
 
-## On GitHub
+## Three ways to send a change
 
-1. Open the folder or file on GitHub. To change a file, click the pencil. To add one, click **Add file**, then **Upload files**. GitHub makes your own copy, so you don't need to ask first.
-2. Fill in the row that goes with it: where, when, who, the license, and a source for any number.
-3. Click **Propose changes** and say what it is in a sentence or two.
+### 1. Guided browser form (no CSV editing or terminal needed)
 
-The number check runs on every pull request. It fails when a fact has no source, a capture has no license, or a file is broken, and it lists every number on the study's page that your change would move. Andy reads every change and approves it before it merges. When it merges, it goes in the place's `CHANGES.md` with your name.
+1. For a **quote**, click **Send a quote** next to any open line on [ajchatham.github.io/commons](https://ajchatham.github.io/commons/), or open the [Budget Quote form](https://github.com/ajchatham/commons/issues/new?template=budget-quote.yml).
+2. For a **photo or scan**, drop your file into the preparer at [ajchatham.github.io/commons/#contribute](https://ajchatham.github.io/commons/#contribute): your browser strips private camera metadata, reads the date and GPS coordinates, and fills in the 64-character `sha256` fingerprint and byte size.
+3. Submit the pre-filled GitHub form. A workflow creates the branch, updates the CSVs, runs `python3 tools/check.py`, and opens the pull request for review.
 
-## No GitHub account?
+### 2. No GitHub account? Email in one click
 
-Email andy@articulate.network with the file or the number, where and when it's from, and how you'd like to be credited. Andy will open the pull request.
+Use the **No GitHub? 1-click email** button on the explorer (or email andy@articulate.network directly with the file or number, where and when it's from, and how you'd like to be credited). Andy will open the pull request with your name in `CHANGES.md`.
+
+### 3. Command line (Python 3 only)
+
+```sh
+# Add a photo (strips private JPEG camera tags, reads EXIF date & GPS, writes sha256 + bytes)
+python3 tools/add.py capture cap-i-95 ~/Photos/broadway.jpg --by "Your Name" --license CC-BY-4.0 --note "Broadway bridge south sidewalk"
+
+# Price an open budget line and register its source
+python3 tools/add.py quote cap-i-95 tunnel-systems --low 28000000 --high 36000000 \
+  --source-id massdot-tunnel-2025 --source-title "MassDOT Tunnel Bid Summary" --source-url "https://..."
+
+# Start a new place folder
+python3 tools/add.py place india-point-park --name "India Point Park" --owner "City of Providence" --lat 41.8176 --lng -71.3895
+
+# Verify everything locally
+python3 tools/check.py
+```
 
 ## What you agree to
 

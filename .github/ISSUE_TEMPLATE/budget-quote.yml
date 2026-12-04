@@ -1,0 +1,69 @@
+name: Submit a budget quote or cost source
+description: Price an unquoted budget line or share an official contract/estimate document (automatically opens a pull request)
+title: "[Quote] "
+labels: ["commons-quote"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill in the fields below. A workflow will add your source to `shared/sources.csv`, update the place's budget CSV, run the number check, and open a pull request for review.
+  - type: input
+    id: place
+    attributes:
+      label: Place ID
+      description: Folder name in this repository
+      placeholder: cap-i-95
+    validations:
+      required: true
+  - type: input
+    id: line
+    attributes:
+      label: Budget line ID
+      description: The `line` key in the place's budget CSV (for example `tunnel-systems`, `deck-park`, `deck-homes`, `staging`, `park`, `design`)
+      placeholder: tunnel-systems
+    validations:
+      required: true
+  - type: input
+    id: low_usd
+    attributes:
+      label: Low or exact amount (USD)
+      description: Plain dollar figure without commas or symbols (for example `28000000` for $28M)
+      placeholder: "28000000"
+    validations:
+      required: true
+  - type: input
+    id: high_usd
+    attributes:
+      label: High amount (USD, optional)
+      description: Leave blank if this is a single figure rather than a range
+      placeholder: "36000000"
+  - type: input
+    id: basis
+    attributes:
+      label: What this amount covers
+      description: One plain sentence on how the figure was estimated or quoted
+      placeholder: MassDOT 2025 bid tab for NFPA 502 Category B highway tunnel ventilation, standpipes and lighting
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Source URL (https://)
+      description: Link to the public bid tab, agency report, or published quote
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: source_title
+    attributes:
+      label: Source title
+      placeholder: MassDOT Highway Division: Tunnel Systems Bid Summary (2025)
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How to credit you in CHANGES.md
+      placeholder: Dana Reyes, PE
+    validations:
+      required: true

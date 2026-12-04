@@ -1,0 +1,4 @@
+line,covers,basis_today,status,amount_usd_low,amount_usd_high,from_low,from_high,source_ids
+demolition,"Demolish old westbound span, piers and foundations (Aetna Bridge Co.; finished Dec 2025)",RIDOT project budget in monthly snapshot report,budgeted,97860000,97860000,,,ridot-wb-snapshot-2026-11
+new-bridge,"Design and build new westbound bridge, incentives, inspections and contingency (Walsh Construction Co. II)",RIDOT budget at notice to proceed,budgeted,427880000,427880000,,,ridot-wb-snapshot-2026-11
+total,"Demolition and new westbound bridge (excludes $46.40M 2023–24 emergency repairs)",Sum of RIDOT demolition and new-bridge budgets,range,525740000,525740000,data:funding.csv:demolition_budget+new_bridge_budget,data:funding.csv:demolition_budget+new_bridge_budget,ridot-wb-snapshot-2026-11

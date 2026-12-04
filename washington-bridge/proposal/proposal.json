@@ -1,0 +1,82 @@
+{
+  "rcp": "0.1",
+  "id": "washington-bridge/westbound-replacement",
+  "place": "washington-bridge",
+  "title": "Washington Bridge westbound replacement",
+  "summary": "RIDOT closed the westbound I-195 Washington Bridge on December 11, 2023 after finding a critical failure, demolished the old span by December 2025 under Aetna Bridge Co., and contracted Walsh Construction Co. II to design and build the replacement span, scheduled to open to traffic on November 3, 2028.",
+  "author": "Andy Chatham",
+  "state": "underway",
+  "study": "https://ajchatham.com/commons/atlas/washington-bridge-westbound",
+  "phases": [
+    {
+      "id": "demolition",
+      "name": "Demolish old westbound bridge, piers and foundations (Aetna Bridge Co.)",
+      "state": "built",
+      "geometry": "maps/bridge.geojson"
+    },
+    {
+      "id": "new-bridge",
+      "name": "Design and build new westbound bridge (Walsh Construction Co. II)",
+      "state": "underway",
+      "geometry": "maps/bridge.geojson",
+      "budget": "proposal/budget/rebuild.csv"
+    }
+  ],
+  "numbers": "numbers.csv",
+  "asks": [
+    "Publish each change order on the Walsh and Aetna contracts, with its amount, date and reason",
+    "Report payments to each contractor, not only project totals, in the monthly snapshot report",
+    "Post the signed Walsh contract and its exact price on the RIDOT project page"
+  ],
+  "gaps": [
+    "Walsh's signed contract and its exact price ($339M is the hard cost announced by the Governor).",
+    "Aetna's award ($45.8M) and pier-removal amendment ($38.4M) from RIDOT primary records rather than press reports.",
+    "Payments broken down by contractor rather than combined project totals.",
+    "How much of the $334.58M GARVEE bond authorization was borrowed for this bridge."
+  ],
+  "decides": [
+    "Rhode Island Department of Transportation",
+    "Office of the Governor of Rhode Island",
+    "Rhode Island General Assembly"
+  ],
+  "next_decision": {
+    "what": "Open the new westbound bridge to traffic",
+    "when": "2028-11-03",
+    "source_ids": [
+      "ridot-wb-snapshot-2026-11",
+      "ridot-wb-page"
+    ]
+  },
+  "history": [
+    {
+      "state": "proposed",
+      "date": "2024-03-15",
+      "by": "Governor of Rhode Island and RIDOT",
+      "what": "Decision to demolish and replace the westbound span after structural analysis following the December 11, 2023 emergency closure",
+      "source_ids": [
+        "ri-press-wb-closed-2023-12",
+        "ri-gov-wb-replace-2024-03"
+      ]
+    },
+    {
+      "state": "agreed",
+      "date": "2024-06-17",
+      "by": "Rhode Island General Assembly",
+      "what": "FY2025 budget law authorizes up to $334.58M in GARVEE bonds alongside federal Mega and INFRA grants",
+      "source_ids": [
+        "ri-fy25-budget-garvee"
+      ]
+    },
+    {
+      "state": "underway",
+      "date": "2025-06-27",
+      "by": "Rhode Island Department of Transportation",
+      "what": "Notice to proceed issued to Walsh Construction Co. II for the new span; Aetna completed old bridge demolition December 3, 2025",
+      "source_ids": [
+        "ridot-wb-snap-2025-06",
+        "ridot-wb-snap-2025-12"
+      ]
+    }
+  ],
+  "license": "CC-BY-4.0"
+}

@@ -1,0 +1,3 @@
+id,contractor,role,award_date,award_usd,source_ids,note
+aetna,Aetna Bridge Company,Demolish the old westbound bridge (design-build),2024-06-28,45800000,pbn-aetna-award-2024-06;ridot-wb-snapshot-2026-11,"Award reported by the press; RIDOT publishes project budgets rather than the signed contract price"
+walsh,Walsh Construction Company II,Design and build the new westbound bridge,2025-06-06,339000000,ri-gov-wb-walsh-2025-06;ridot-wb-snapshot-2026-11,"Hard cost announced by the Governor; RIDOT's $339.58M construction budget line also covers early-completion incentives"

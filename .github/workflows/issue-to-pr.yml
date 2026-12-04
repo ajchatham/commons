@@ -1,0 +1,50 @@
+name: Issue form to pull request
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  propose:
+    if: contains(github.event.issue.labels.*.name, 'commons-quote') || contains(github.event.issue.labels.*.name, 'commons-capture')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Apply issue form to place files
+        id: apply
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git checkout -b "contrib/issue-${ISSUE_NUMBER}"
+          python3 tools/from_issue.py
+          python3 tools/check.py --against origin/main --markdown-out /tmp/check-report.md
+      - name: Open pull request and reply on issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          PR_TITLE: ${{ steps.apply.outputs.pr_title }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "${PR_TITLE} (#${ISSUE_NUMBER})"
+          git push -u origin "contrib/issue-${ISSUE_NUMBER}"
+          {
+            echo "**What & why:** Proposed from #${ISSUE_NUMBER} by @${ISSUE_AUTHOR}."
+            echo ""
+            echo "Closes #${ISSUE_NUMBER}"
+            echo ""
+            cat /tmp/check-report.md
+          } > /tmp/pr-body.md
+          PR_URL=$(gh pr create --title "${PR_TITLE}" --body-file /tmp/pr-body.md --base main --head "contrib/issue-${ISSUE_NUMBER}")
+          gh issue comment "${ISSUE_NUMBER}" --body "Opened ${PR_URL} with your contribution and ran the number check. A maintainer will review and merge it."

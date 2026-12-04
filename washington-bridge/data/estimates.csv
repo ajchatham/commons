@@ -1,0 +1,14 @@
+date,scope,low_usd,high_usd,by,source_ids,what
+2024-03-15,all,250000000,300000000,Governor's office,ri-gov-wb-replace-2024-03,First estimate after the decision to demolish and replace the westbound bridge
+2024-05-06,all,408820000,408820000,"Governor's office, from RIDOT",ri-gov-wb-mega-app-2024-05,"Demolition $40.52M + new bridge $368.30M, adding ramp work, contingency and incentives"
+2024-05-06,new,368300000,368300000,RIDOT,ridot-wb-mega-pdf-2024-05,New bridge figure in the state's federal Mega grant application
+2024-05-06,total,455220000,455220000,Governor's budget amendment,ri-omb-gba14-fy25,Emergency $46.40M + demolition $40.52M + new bridge $368.30M
+2024-06-17,total,455220000,455220000,General Assembly,ri-fy25-budget-garvee,Capital cost written into the FY2025 budget law
+2024-08-01,all,426530000,426530000,RIDOT,ridot-wb-snap-2024-07,Demolition budget at notice to proceed $58.23M + new bridge estimate $368.30M
+2024-11-01,all,466160000,466160000,RIDOT,ridot-wb-snap-2024-10,Demolition revised to $97.86M for old piers and foundations + new bridge estimate $368.30M
+2024-12-11,new,367830000,367830000,RIDOT,ri-stip-rev15-2024-12,State transportation plan updated to latest engineer's estimate
+2025-06-06,new,427000000,427000000,Governor's office,ri-gov-wb-walsh-2025-06,"Up to $427M at the Walsh award: $339M hard cost plus inspections, incentives and contingency"
+2025-07-01,new,427880000,427880000,RIDOT,ridot-wb-snap-2025-06,New bridge budget at notice to proceed
+2025-07-01,all,525740000,525740000,RIDOT,ridot-wb-snap-2025-06,Demolition $97.86M + new bridge budget at notice to proceed $427.88M
+2025-07-01,total,572140000,572140000,RIDOT,ridot-wb-snap-2025-06,Emergency $46.40M + demolition $97.86M + new bridge $427.88M
+2026-11-01,all,525740000,525740000,RIDOT,ridot-wb-snapshot-2026-11,Unchanged since July 2025: demolition $97.86M + new bridge $427.88M

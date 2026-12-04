@@ -1,0 +1,9 @@
+date,paid_usd,source_ids,what
+2024-06-01,10000,ridot-wb-snap-2024-05,First reported expenses paid: demolition $0.01M + new bridge $0.00M
+2024-08-01,610000,ridot-wb-snap-2024-07,Demolition $0.02M + new bridge $0.59M
+2024-11-01,7770000,ridot-wb-snap-2024-10,Demolition $6.92M + new bridge $0.85M
+2025-01-01,19510000,ridot-wb-snap-2024-12,Demolition $18.41M + new bridge $1.10M
+2025-07-01,57730000,ridot-wb-snap-2025-06,Demolition $55.47M + new bridge $2.26M (at Walsh notice to proceed)
+2025-11-01,96820000,ridot-wb-snap-2025-10,Demolition $77.89M + new bridge $18.93M
+2026-01-01,97400000,ridot-wb-snap-2025-12,Demolition $78.22M + new bridge $19.18M (after demolition completion)
+2026-11-01,198090000,ridot-wb-snapshot-2026-11,"Latest snapshot report: demolition $91.90M + new bridge $106.19M"

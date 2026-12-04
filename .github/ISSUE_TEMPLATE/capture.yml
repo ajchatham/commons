@@ -1,0 +1,101 @@
+name: Add a photo, scan or aerial capture
+description: Contribute a dated, located photo or 3D scan of a place (automatically opens a pull request)
+title: "[Capture] "
+labels: ["commons-capture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tip: Use the **Prepare a photo** box on [ajchatham.github.io/commons](https://ajchatham.github.io/commons/#contribute) first — it strips private phone metadata in your browser and fills in the date, GPS coordinates, `sha256` fingerprint, and byte count automatically.
+  - type: input
+    id: place
+    attributes:
+      label: Place ID
+      placeholder: cap-i-95
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Capture kind
+      options:
+        - photo
+        - aerial-photo
+        - 360-photo
+        - scan
+        - mesh
+        - splat
+        - video
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: File format
+      placeholder: jpeg
+      value: jpeg
+    validations:
+      required: true
+  - type: input
+    id: file_url
+    attributes:
+      label: Upload or paste file link (https://)
+      description: Drag and drop your cleaned image into this box so GitHub gives it an https:// link, or paste an https:// link for files over 25 MB
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: filename
+    attributes:
+      label: Filename to save in captures/ (leave blank for external >25 MB links)
+      placeholder: broadway-bridge-2026-12.jpg
+  - type: input
+    id: taken
+    attributes:
+      label: Date captured
+      description: YYYY-MM-DD, YYYY-MM, YYYY, or range like 1951/1952
+      placeholder: "2026-12-04"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Coordinates (lat, lng) or bounding box (west,south,east,north)
+      placeholder: 41.8194, -71.4178
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: Open license
+      options:
+        - CC-BY-4.0
+        - CC0-1.0
+        - CC-BY-SA-4.0
+        - public-domain
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: Captured by (credit name)
+      placeholder: Alex Rossi
+    validations:
+      required: true
+  - type: input
+    id: sha256
+    attributes:
+      label: SHA-256 fingerprint (optional if uploading <=25 MB image above; required for >25 MB external links)
+      placeholder: 64-character hex sha256
+  - type: input
+    id: bytes
+    attributes:
+      label: File size in bytes (optional if uploading <=25 MB image above; required for >25 MB external links)
+      placeholder: "1402118"
+  - type: input
+    id: note
+    attributes:
+      label: What it shows and which way it faces
+      placeholder: Looking north along the I-95 trench from the Broadway bridge sidewalk

@@ -1,0 +1,21 @@
+id,shown,from,format,where
+current_budget,$525.7 million,model:tracker.current_budget,usd_mn1,Headline budget
+current_budget_exact,$525.74M,model:tracker.current_budget,usd_m2,Budget table
+demolition_budget,$97.86M,data:funding.csv:demolition_budget,usd_m2,Budget table
+new_bridge_budget,$427.88M,data:funding.csv:new_bridge_budget,usd_m2,Budget table
+emergency_repairs,$46.4M,data:funding.csv:emergency_repairs_budget,usd_m1,Notes
+total_with_emergency,$572.14M,model:tracker.total_with_emergency,usd_m2,Estimates history
+first_estimate_low,$250 million,model:tracker.first_estimate_low,usd_mn,Headline comparison
+first_estimate_high,$300 million,model:tracker.first_estimate_high,usd_mn,Headline comparison
+budget_growth,$225.7M,model:tracker.budget_growth_from_high,usd_m1,Cost tracker
+budget_growth_pct,75%,model:tracker.budget_growth_share,pct,Cost tracker
+paid_to_date,$198.1 million,model:tracker.paid_to_date,usd_mn1,Headline paid
+paid_exact,$198.09M,model:tracker.paid_to_date,usd_m2,Payments table
+paid_share,38%,model:tracker.paid_share,pct,Payments table
+federal_grants,$220.98M,model:tracker.federal_grants,usd_m2,Funding
+federal_share,42%,model:tracker.federal_share,pct,Funding
+aetna_award,$45.8M,model:tracker.aetna_award,usd_m1,Contracts
+aetna_change_orders,$42.9M,model:tracker.aetna_change_orders,usd_m1,Change orders
+walsh_award,$339M,model:tracker.walsh_award,usd_m,Contracts
+schedule_slip_months,27,model:tracker.schedule_slip_months,int,Schedule tracker
+daily_vehicles,"120,000",data:funding.csv:daily_vehicles,int,Place summary

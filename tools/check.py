@@ -2,12 +2,12 @@
 
 It does five things:
 1. Every row of data (shared/caps.csv, each place's data/ and proposal/budget/) names its sources,
-   and every source it names has a row in shared/sources.csv with a link and the date it was read.
-   A missing or unknown source fails the check.
-2. Every place's place.json and proposal.json follow the protocol's schemas, and every capture in
-   captures.csv has its file (or a link), a matching SHA-256, a date, a location, who made it and
-   an open license.
-3. It reruns each study's models and lists every number on the page that would move.
+   and every source it names has a row in shared/sources.csv with a link, the date it was read,
+   and existing target paths in used_for. A missing or unknown source fails the check.
+2. Every place's place.json, proposal.json and CSV tables follow the protocol's schemas in
+   protocol/schema/, and every capture in captures.csv has its file (or a link), a matching SHA-256,
+   a date, a location, who made it and an open license.
+3. It reruns each study's models in isolation and lists every number on the page that would move.
    Moving numbers don't fail the check; they're what a reviewer needs to see.
 4. It redraws the charts from the data and says which ones would change.
 5. It checks that the files read cleanly: CSVs parse, maps are closed polygons, dates are dates.
@@ -16,6 +16,7 @@ Options:
   --against <git ref>  compare with the numbers on that branch, e.g. origin/main (what the page shows now)
   --update             write the new values into numbers.csv and redraw the charts (for the maintainer)
   --charts-out <dir>   also write redrawn charts that changed to this folder
+  --markdown-out <f>   also write the Markdown report to this file (for pull request comments)
   --page <file>        also confirm each number appears in a built page (the study's HTML)
 """
 import argparse
@@ -36,9 +37,11 @@ from commons import ROOT, fmt, path, read_csv  # noqa: E402
 
 PLACES = sorted(d for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, d, "place.json")))
 STUDIES = [d for d in PLACES if os.path.isfile(os.path.join(ROOT, d, "numbers.csv"))]
+TABLE_SCHEMAS = json.load(open(path("protocol", "schema", "tables.schema.json")))["tables"]
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TAKEN = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?(/\d{4}(-\d{2}(-\d{2})?)?)?$")
-LICENSES = {"CC-BY-4.0", "CC0-1.0", "CC-BY-SA-4.0", "ODbL-1.0", "public-domain"}
+LICENSES = set(TABLE_SCHEMAS["captures"]["licenses"])
+BUDGET_STATUSES = set(TABLE_SCHEMAS["budget"]["statuses"])
 GIT_LIMIT = 25 * 1024 * 1024
 
 
@@ -67,8 +70,22 @@ def rel(p):
     return os.path.relpath(p, ROOT)
 
 
+def check_columns(rep, file_rel, fieldnames, table_kind):
+    want = TABLE_SCHEMAS[table_kind]["required_columns"]
+    have = set(fieldnames or [])
+    missing = [c for c in want if c not in have]
+    if missing:
+        rep.fail(file_rel, f"missing required column{'s' if len(missing) != 1 else ''}: {', '.join(f'`{c}`' for c in missing)}")
+        return False
+    return True
+
+
 def check_sources(rep):
-    rows = read_csv("shared", "sources.csv")
+    f = path("shared", "sources.csv")
+    with open(f, newline="") as fh:
+        reader = csv.DictReader(fh)
+        check_columns(rep, "shared/sources.csv", reader.fieldnames, "sources")
+        rows = list(reader)
     ids = {}
     for i, r in enumerate(rows, 2):
         where = f"shared/sources.csv line {i}"
@@ -90,6 +107,12 @@ def check_sources(rep):
                     rep.fail(where, f"source `{sid}` was read on a future date")
             except ValueError:
                 rep.fail(where, f"source `{sid}` has an impossible date, {read}")
+        targets = [t.strip() for t in (r.get("used_for") or "").split(";") if t.strip()]
+        if not targets:
+            rep.fail(where, f"source `{sid}` needs `used_for` naming the file or folder that cites it")
+        for target in targets:
+            if not os.path.exists(path(target)):
+                rep.fail(where, f"source `{sid}` `used_for` points at `{target}`, which isn't there")
     if len(ids) < 10:
         rep.fail("shared/sources.csv", f"only {len(ids)} sources read; the file is probably broken")
     return ids
@@ -107,18 +130,18 @@ def check_data(rep, sources):
     n = 0
     for f in data_files():
         with open(f, newline="") as fh:
-            rows = list(csv.DictReader(fh))
+            reader = csv.DictReader(fh)
+            if not check_columns(rep, rel(f), reader.fieldnames, "facts"):
+                continue
+            rows = list(reader)
         if not rows:
             rep.fail(rel(f), "no rows")
             continue
-        if "source_ids" not in rows[0]:
-            rep.fail(rel(f), "needs a `source_ids` column")
-            continue
         for i, r in enumerate(rows, 2):
             n += 1
-            label = r.get("id") or r.get("metric") or r.get("address") or r.get("bridge_no") or f"row {i}"
+            label = r.get("id") or r.get("metric") or r.get("address") or r.get("bridge_no") or r.get("date") or f"row {i}"
             check_row_sources(rep, f"{rel(f)} line {i} ({label})", r.get("source_ids", ""), sources, required=True)
-            if "value" in r:
+            if "value" in r and (r["value"] or "").strip() != "":
                 try:
                     float(r["value"])
                 except ValueError:
@@ -139,34 +162,73 @@ def check_row_sources(rep, where, cell, sources, required):
 def check_budgets(rep, sources, values, update=False):
     for s in PLACES:
         for f in sorted(glob.glob(path(s, "proposal", "budget", "*.csv"))):
-            rows = read_csv(rel(f))
-            quoted, waiting, changed = 0.0, 0, False
+            with open(f, newline="") as fh:
+                reader = csv.DictReader(fh)
+                if not check_columns(rep, rel(f), reader.fieldnames, "budget"):
+                    continue
+                fieldnames = list(reader.fieldnames)
+                rows = list(reader)
+            quoted, committed, waiting, changed = 0.0, 0.0, 0, False
             for i, r in enumerate(rows, 2):
                 where = f"{rel(f)} line {i} ({r.get('line')})"
-                status = r.get("status", "")
+                status = (r.get("status") or "").strip()
+                if status not in BUDGET_STATUSES:
+                    rep.fail(where, f"status must be one of {', '.join(f'`{st}`' for st in sorted(BUDGET_STATUSES))}")
+                    continue
                 if status == "needs a quote":
                     waiting += 1
                     check_row_sources(rep, where, r.get("source_ids"), sources, required=False)
-                elif status == "quoted":
+                elif status in ("quoted", "budgeted", "awarded"):
                     check_row_sources(rep, where, r.get("source_ids"), sources, required=True)
                     try:
-                        quoted += float(r["amount_usd_low"] or r["amount_usd_high"])
+                        amt = float(r["amount_usd_low"] or r["amount_usd_high"])
+                        if r.get("line") != "total":
+                            if status == "quoted":
+                                quoted += amt
+                            else:
+                                committed += amt
                     except ValueError:
-                        rep.fail(where, "a quoted line needs an amount")
+                        rep.fail(where, f"a `{status}` line needs an amount")
                 elif status == "range":
-                    for col, key in (("amount_usd_low", "phase_one_low"), ("amount_usd_high", "phase_one_high")):
-                        want = values.get(s, {}).get(f"cost.{key}")
-                        if want is not None and abs(float(r[col]) - round(want / 1e7) * 1e7) > 1:
-                            rep.moves.append((s, f"budget total {col}", fmt(float(r[col]), "usd_m"), fmt(want, "usd_m10"), rel(f)))
-                            r[col], changed = str(round(want / 1e7) * 10_000_000), True
-                else:
-                    rep.fail(where, "status must be `needs a quote`, `quoted` or `range`")
+                    check_row_sources(rep, where, r.get("source_ids"), sources, required=False)
+                    for col, ref_col in (("amount_usd_low", "from_low"), ("amount_usd_high", "from_high")):
+                        ref = (r.get(ref_col) or "").strip()
+                        if not ref:
+                            if not (r.get(col) or "").strip():
+                                rep.fail(where, f"a `range` line needs `{col}` (or `{ref_col}`)")
+                            continue
+                        try:
+                            want = resolve(s, ref, values.get(s, {}))
+                        except (KeyError, FileNotFoundError) as e:
+                            rep.fail(where, f"can't resolve `{ref_col}` `{ref}` ({e})")
+                            continue
+                        if want is None:
+                            rep.fail(where, f"no value for `{ref}`")
+                            continue
+                        target = round(want / 1e7) * 10_000_000 if ref.startswith("model:") else round(want)
+                        try:
+                            cur = float(r[col])
+                        except ValueError:
+                            rep.fail(where, f"`{col}` isn't a number")
+                            continue
+                        if abs(cur - target) > 1:
+                            fmt_kind = "usd_m10" if ref.startswith("model:") else "usd_m"
+                            rep.moves.append((s, f"budget {r.get('line')} {col}", fmt(cur, "usd_m"), fmt(want, fmt_kind), rel(f)))
+                            r[col], changed = str(int(target)), True
             if update and changed:
                 with open(f, "w", newline="") as fh:
-                    w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
+                    w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
                     w.writeheader()
                     w.writerows(rows)
-            rep.notes.append(f"{rel(f)}: {waiting} lines still need a quote" + (f"; quoted so far {fmt(quoted, 'usd_m')}" if quoted else ""))
+            parts = []
+            if waiting:
+                parts.append(f"{waiting} line{'s' if waiting != 1 else ''} still need a quote")
+            if quoted:
+                parts.append(f"quoted so far {fmt(quoted, 'usd_m1')}")
+            if committed:
+                parts.append(f"budgeted or awarded {fmt(committed, 'usd_m1')}")
+            if parts:
+                rep.notes.append(f"{rel(f)}: {'; '.join(parts)}")
 
 
 def check_maps(rep):
@@ -180,9 +242,19 @@ def check_maps(rep):
         except ValueError as e:
             rep.fail(rel(f), f"doesn't read as JSON: {e}")
             continue
-        for k, feat in enumerate(g.get("features", [])):
+        feats = g.get("features", [])
+        if not feats:
+            rep.fail(rel(f), "has no features")
+        for k, feat in enumerate(feats):
             geom = feat.get("geometry") or {}
-            polys = [geom.get("coordinates", [])] if geom.get("type") == "Polygon" else geom.get("coordinates", [])
+            gtype = geom.get("type")
+            if gtype == "Polygon":
+                polys = [geom.get("coordinates", [])]
+            elif gtype == "MultiPolygon":
+                polys = geom.get("coordinates", [])
+            else:
+                rep.fail(rel(f), f"feature {k} should be a Polygon or MultiPolygon, not `{gtype}`")
+                continue
             for poly in polys:
                 for ring in poly:
                     if len(ring) < 4 or ring[0] != ring[-1]:
@@ -231,8 +303,7 @@ def check_manifests(rep, sources):
                 continue
             for e in schema_errors(obj, schemas[name]):
                 rep.fail(rel(file), e)
-            base = os.path.dirname(file)
-            for key in ("geometry", "captures", "budget", "numbers", "images"):
+            for key in ("geometry", "captures", "facts", "budget", "numbers", "images"):
                 v = obj.get(key)
                 if isinstance(v, str) and not v.startswith("http") and not os.path.exists(os.path.join(ROOT, s, v)):
                     rep.fail(rel(file), f"`{key}` points at {v}, which isn't there")
@@ -240,6 +311,8 @@ def check_manifests(rep, sources):
                 for key in ("geometry", "budget"):
                     if key in ph and not os.path.exists(os.path.join(ROOT, s, ph[key])):
                         rep.fail(rel(file), f"phase `{ph.get('id')}` {key} points at {ph[key]}, which isn't there")
+            if name == "place" and obj.get("id") != s:
+                rep.fail(rel(file), f"`id` is `{obj.get('id')}` but the folder is `{s}`")
             if name == "proposal":
                 if obj.get("place") != s:
                     rep.fail(rel(file), f"`place` is `{obj.get('place')}` but the folder is `{s}`")
@@ -258,8 +331,13 @@ def check_captures(rep, sources):
         f = path(s, "captures", "captures.csv")
         if not os.path.exists(f):
             continue
+        with open(f, newline="") as fh:
+            reader = csv.DictReader(fh)
+            if not check_columns(rep, rel(f), reader.fieldnames, "captures"):
+                continue
+            rows = list(reader)
         listed = set()
-        for i, r in enumerate(read_csv(rel(f)), 2):
+        for i, r in enumerate(rows, 2):
             n += 1
             where = f"{rel(f)} line {i} ({r.get('file') or r.get('url')})"
             name, url = (r.get("file") or "").strip(), (r.get("url") or "").strip()
@@ -306,13 +384,16 @@ def check_captures(rep, sources):
         for extra in sorted(os.listdir(os.path.dirname(f))):
             if extra not in listed and extra != "captures.csv" and not extra.startswith("."):
                 rep.fail(rel(os.path.join(os.path.dirname(f), extra)), "add a row for this file to captures.csv")
-    rep.notes.append(f"{n} captures checked")
+    rep.notes.append(f"{n} captures checked across {len(PLACES)} place{'s' if len(PLACES) != 1 else ''}")
 
 
 def run_models(study, rep):
-    """{"model.number": value} for every model in the study."""
+    """{"model.number": value} for every model in the study, isolated per place."""
     mdir = path(study, "models")
+    if not os.path.isdir(mdir):
+        return {}, {}
     sys.path.insert(0, mdir)
+    before = set(sys.modules.keys())
     out, charts = {}, {}
     try:
         for f in sorted(glob.glob(os.path.join(mdir, "*.py"))):
@@ -327,6 +408,11 @@ def run_models(study, rep):
             except Exception as e:  # a broken model is a failure, not a crash
                 rep.fail(rel(f), f"the model didn't run: {type(e).__name__}: {e}")
     finally:
+        for mod_name in list(sys.modules.keys()):
+            if mod_name not in before:
+                mod_file = getattr(sys.modules[mod_name], "__file__", "") or ""
+                if os.path.abspath(mod_file).startswith(os.path.abspath(mdir)):
+                    del sys.modules[mod_name]
         sys.path.remove(mdir)
     return out, charts
 
@@ -360,11 +446,20 @@ def page_text(file):
 
 def check_numbers(rep, study, values, against, update, page):
     f = path(study, "numbers.csv")
-    rows = read_csv(study, "numbers.csv")
+    with open(f, newline="") as fh:
+        reader = csv.DictReader(fh)
+        if not check_columns(rep, rel(f), reader.fieldnames, "numbers"):
+            return
+        fieldnames = list(reader.fieldnames)
+        rows = list(reader)
     base = numbers_at(against, study) if against else None
     text = page_text(page) if page else None
+    seen = set()
     for i, r in enumerate(rows, 2):
         where = f"{study}/numbers.csv line {i} ({r['id']})"
+        if r["id"] in seen:
+            rep.fail(where, f"number id `{r['id']}` is used twice")
+        seen.add(r["id"])
         try:
             v = resolve(study, r["from"], values)
         except (KeyError, FileNotFoundError) as e:
@@ -388,7 +483,7 @@ def check_numbers(rep, study, values, against, update, page):
             rep.notes.append(f"{study}: `{now}` ({r['id']}) isn't on the page you passed")
     if update:
         with open(f, "w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
+            w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
 
@@ -404,6 +499,7 @@ def check_charts(rep, charts, update, out_dir):
         if new != old:
             rep.charts.append(target)
             if update:
+                os.makedirs(os.path.dirname(path(target)), exist_ok=True)
                 with open(path(target), "w") as fh:
                     fh.write(new)
             if out_dir:
@@ -434,6 +530,7 @@ def main():
     ap.add_argument("--against")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--charts-out")
+    ap.add_argument("--markdown-out")
     ap.add_argument("--page")
     a = ap.parse_args()
     rep = Report()
@@ -450,6 +547,9 @@ def main():
     check_budgets(rep, sources, values, a.update)
     md = markdown(rep)
     print(md)
+    if a.markdown_out:
+        with open(a.markdown_out, "w") as fh:
+            fh.write(md)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as fh:

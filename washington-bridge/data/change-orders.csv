@@ -1,0 +1,4 @@
+date,contractor_id,amount_usd,source_ids,what
+2024-10-16,aetna,38400000,ridot-wb-snapshot-2026-11;osm-aetna-piers-2025-03,"Adds removal of the old bridge's piers and foundations (substructure), bringing the reported contract from $45.8M to $84.2M"
+2025-01-01,aetna,700000,ridot-wb-snap-2024-12,"Work stoppage and time extension after the September 2024 pause; moved from contingency to construction"
+2025-11-01,aetna,3800000,ridot-wb-snap-2025-10;ridot-qr-2026-q3,"Disposal of contaminated material; moved from contingency and other costs to construction (Walsh has $0 in change orders through Q3 2026)"
